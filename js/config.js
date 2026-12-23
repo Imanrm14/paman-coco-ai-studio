@@ -10,5 +10,5 @@ window.PC_CONFIG = {
     appId: "1:27310531962:web:18f3cfbbeb2d66ed7662c3"
   },
   // Leave blank until the authenticated backend is deployed. Do not use Apps Script as a public unauthenticated API.
-  backendUrl: ""
+  backendUrl: "https://paman-coco-api.imanrmdhi28.workers.dev"
 };
