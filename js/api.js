@@ -43,10 +43,13 @@ const PCAPI = {
     return result.projects || [];
   },
 
-  async createProject(data) {
-    const result = await this.request("createProject", data);
-    return result.project || result;
-  },
+async createProject(data) {
+  const result = await this.request("createProject", {
+    data: data
+  });
+
+  return result.project || result;
+},
 
   async updateProject(id, patch) {
     const result = await this.request("updateProject", {
