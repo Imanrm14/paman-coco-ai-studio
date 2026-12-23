@@ -1,29 +1,61 @@
-// Adapter API. Mode demo memakai localStorage.
-// Integrasi Apps Script disiapkan sebagai endpoint JSONP untuk pembacaan dan POST untuk perubahan.
-// Untuk produksi publik, sebaiknya gunakan Cloud Run/API gateway dengan autentikasi yang kuat.
-const PCStore = {
-  key: "pc_projects_v1",
-  all() { try { return JSON.parse(localStorage.getItem(this.key) || "[]"); } catch { return []; } },
-  save(items) { localStorage.setItem(this.key, JSON.stringify(items)); },
-  create(data) {
-    const items = this.all();
-    const id = "PC-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + String(items.length+1).padStart(3,"0");
-    const item = { project_id:id, title:data.title, footage_mode:data.footage_mode, format:data.format, notes:data.notes || "", status:data.footage_mode==="planned"?"Draft":"Waiting Footage", created_at:new Date().toISOString() };
-    items.unshift(item); this.save(items); return item;
-  },
-  update(id, patch) { const items=this.all(); const i=items.findIndex(x=>x.project_id===id); if(i<0) return null; items[i]={...items[i],...patch,updated_at:new Date().toISOString()}; this.save(items); return items[i]; }
-};
 
 const PCAPI = {
+  async request(action, payload = {}) {
+    const auth = window.PC_AUTH;
+    const config = window.PC_CONFIG;
+
+    if (!auth?.currentUser) {
+      throw new Error("Silakan login terlebih dahulu.");
+    }
+
+    if (!config?.backendUrl) {
+      throw new Error("Alamat Cloudflare Worker belum dikonfigurasi.");
+    }
+
+    const token = await auth.currentUser.getIdToken();
+
+    const response = await fetch(
+      `${config.backendUrl.replace(/\/$/, "")}/api/projects`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          action,
+          ...payload
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "Permintaan ke server gagal.");
+    }
+
+    return result;
+  },
+
   async listProjects() {
-    const cfg=window.PC_CONFIG;
-    if (!cfg.backendUrl) return PCStore.all();
-    // Backend mode is intentionally explicit; see installation guide for CORS/auth deployment.
-    return PCStore.all();
+    const result = await this.request("listProjects");
+    return result.projects || [];
   },
+
   async createProject(data) {
-    const item=PCStore.create(data);
-    return item;
+    const result = await this.request("createProject", data);
+    return result.project || result;
   },
-  async updateProject(id, patch) { return PCStore.update(id,patch); }
+
+  async updateProject(id, patch) {
+    const result = await this.request("updateProject", {
+      project_id: id,
+      patch
+    });
+
+    return result.project || result;
+  }
 };
+
+window.PCAPI = PCAPI;
