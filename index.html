@@ -75,12 +75,17 @@
       <section class="view" id="view-story">
         <div class="section-heading"><div><span class="eyebrow">AI CREATIVE ROOM</span><h2>AI Story Maker ✨</h2><p class="muted">Siapkan konsep cerita dan arahan adegan untuk gameplay.</p></div></div>
         <div class="form-card">
+          <label>Proyek<select id="storyProject"></select></label>
           <label>Tema cerita<input id="storyTheme" placeholder="Contoh: Keluarga Coco pergi ke supermarket"></label>
           <div class="form-row"><label>Genre<select id="storyGenre"><option>Komedi keluarga</option><option>Petualangan</option><option>Persahabatan</option><option>Misteri ringan</option><option>Drama keluarga</option></select></label><label>Target durasi<select id="storyDuration"><option>3–5 menit</option><option>5–8 menit</option><option>8–12 menit</option><option>30–60 detik (Shorts)</option></select></label></div>
           <label>Catatan tambahan<textarea id="storyNotes" rows="3" placeholder="Karakter, lokasi, pesan cerita, atau detail lain..."></textarea></label>
-          <button class="btn btn-primary" id="generateStory">✨ Siapkan brief cerita</button>
-          <p class="muted tiny">Versi fondasi menyimpan brief. Generator naskah AI akan dihubungkan setelah API AI dikonfigurasi di backend.</p>
-          <div id="storyOutput" class="output-box hidden"></div>
+          <button class="btn btn-primary" id="generateStory">✨ Buat cerita dengan AI</button>
+          <p class="muted tiny">Cerita dibuat dengan Gemini API (free tier). Jangan masukkan data pribadi.</p>
+          <p id="storyStatus" class="notice" role="status">Pilih proyek untuk memulai.</p>
+          <label>Versi tersimpan<select id="storyVersion"></select></label>
+          <label>Judul naskah<input id="scriptTitle" maxlength="120"></label>
+          <label>Naskah<textarea id="scriptBody" rows="18" maxlength="30000" placeholder="Naskah akan muncul di sini dan bisa diedit."></textarea></label>
+          <button class="btn btn-primary" id="saveScript" type="button">💾 Simpan sebagai versi baru</button>
         </div>
       </section>
 
@@ -131,6 +136,7 @@
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/story.js"></script>
   <script type="module" src="js/auth.js"></script>
 </body>
 </html>
