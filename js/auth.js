@@ -37,18 +37,42 @@ if (!cfg?.apiKey || !cfg?.authDomain || !cfg?.projectId) {
       if (!window.PC_CONFIG.backendUrl) {
         showMessage("Login Google berhasil. Namun backend pemeriksa role belum dipasang, jadi workspace tetap terkunci. Langkah berikutnya adalah menghubungkan backend aman ke tab Users.", "success");
       } else {
-        const response = await fetch(`${window.PC_CONFIG.backendUrl.replace(/\/$/, "")}/auth/session`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-          body: JSON.stringify({})
-        });
-        if (!response.ok) throw new Error("Backend belum menerima sesi login (HTTP " + response.status + ").");
-        const data = await response.json();
-        if (!data.allowed || !["owner", "admin", "editor", "viewer"].includes(data.role)) {
-          throw new Error("Akun belum terdaftar aktif atau role tidak diizinkan.");
-        }
-        // Deliberately do not unlock the prototype UI until role-aware API methods are connected.
-        showMessage(`Identitas dan role ${data.role} telah diverifikasi. Integrasi API proyek berikutnya masih diperlukan sebelum workspace dibuka.`, "success");
+const response = await fetch(
+  `${window.PC_CONFIG.backendUrl.replace(/\/$/, "")}/api/me`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({})
+  }
+);
+
+if (!response.ok) {
+  throw new Error(
+    "Backend belum menerima sesi login (HTTP " + response.status + ")."
+  );
+}
+
+const data = await response.json();
+
+if (!data.ok || !data.user || !data.user.role) {
+  throw new Error(
+    data.error || "Akun belum terdaftar aktif atau role tidak diizinkan."
+  );
+}
+
+const role = String(data.user.role).toLowerCase();
+
+if (!["owner", "admin", "editor", "viewer"].includes(role)) {
+  throw new Error("Role akun tidak dikenali.");
+}
+
+showMessage(
+  `Identitas dan role ${role} berhasil diverifikasi. Integrasi API proyek berikutnya masih diperlukan sebelum workspace dibuka.`,
+  "success"
+);
       }
     } catch (error) {
       console.error("Firebase sign-in:", error);
