@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff7fb">
+  <title>Paman Coco AI Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">🍭</span>
+        <span><b>PAMAN COCO</b><small>AI STUDIO</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">🏠 <span>Dashboard</span></button>
+        <button class="nav-item" data-view="projects">🎬 <span>Video Projects</span></button>
+        <button class="nav-item" data-view="story">✨ <span>AI Story Maker</span></button>
+        <button class="nav-item" data-view="voice">🎙️ <span>AI Voice Studio</span></button>
+        <button class="nav-item" data-view="editor">✂️ <span>Auto Editor</span></button>
+        <button class="nav-item" data-view="assets">🧸 <span>Asset Library</span></button>
+        <button class="nav-item" data-view="settings">⚙️ <span>Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-profile"><span class="avatar">PC</span><span><b>Admin</b><small>Creator workspace</small></span></div>
+        <small class="muted">Paman Coco AI Studio · V1.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="menuBtn" aria-label="Buka menu">☰</button>
+        <div><span class="eyebrow">CREATOR WORKSPACE</span><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="status-pill"><i></i> Studio siap</span><span class="avatar">PC</span></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-card">
+          <div><span class="eyebrow light">HALO, PAMAN COCO! 👋</span><h2>Siap bikin cerita seru<br>hari ini?</h2><p>Ubah gameplay menjadi konten yang punya ciri khas channel kamu.</p><button class="btn btn-white" id="welcomeNew">＋ Buat proyek baru</button></div>
+          <div class="welcome-art" aria-hidden="true">🎮<span>✨</span><b>🍬</b></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card pink"><span>📁</span><small>Total proyek</small><strong id="statProjects">0</strong></article>
+          <article class="stat-card blue"><span>🎞️</span><small>Dalam proses</small><strong id="statProcessing">0</strong></article>
+          <article class="stat-card yellow"><span>👀</span><small>Menunggu review</small><strong id="statReview">0</strong></article>
+          <article class="stat-card green"><span>✅</span><small>Disetujui</small><strong id="statApproved">0</strong></article>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">YOUR WORK</span><h2>Proyek terbaru</h2></div><button class="btn btn-soft" data-goto="projects">Lihat semua →</button></div>
+        <div class="project-grid" id="recentProjects"></div>
+        <div class="tip-card"><span>💡</span><div><b>Tips produksi</b><p>Mulai dari cerita dan storyboard, lalu siapkan gameplay. Periksa hasil AI sebelum video diekspor.</p></div></div>
+      </section>
+
+      <section class="view" id="view-projects">
+        <div class="section-heading"><div><span class="eyebrow">VIDEO WORKFLOW</span><h2>Semua proyek</h2><p class="muted">Kelola ide, gameplay, dan hasil produksi video.</p></div><button class="btn btn-primary" id="newProjectBtn">＋ Proyek baru</button></div>
+        <div class="filter-row"><input id="projectSearch" class="search" placeholder="Cari nama proyek..." aria-label="Cari proyek"><select id="statusFilter"><option value="">Semua status</option><option>Draft</option><option>Script Ready</option><option>Waiting Footage</option><option>Processing</option><option>Review</option><option>Approved</option><option>Published</option></select></div>
+        <div class="project-grid" id="allProjects"></div>
+      </section>
+
+      <section class="view" id="view-story">
+        <div class="section-heading"><div><span class="eyebrow">AI CREATIVE ROOM</span><h2>AI Story Maker ✨</h2><p class="muted">Siapkan konsep cerita dan arahan adegan untuk gameplay.</p></div></div>
+        <div class="form-card">
+          <label>Tema cerita<input id="storyTheme" placeholder="Contoh: Keluarga Coco pergi ke supermarket"></label>
+          <div class="form-row"><label>Genre<select id="storyGenre"><option>Komedi keluarga</option><option>Petualangan</option><option>Persahabatan</option><option>Misteri ringan</option><option>Drama keluarga</option></select></label><label>Target durasi<select id="storyDuration"><option>3–5 menit</option><option>5–8 menit</option><option>8–12 menit</option><option>30–60 detik (Shorts)</option></select></label></div>
+          <label>Catatan tambahan<textarea id="storyNotes" rows="3" placeholder="Karakter, lokasi, pesan cerita, atau detail lain..."></textarea></label>
+          <button class="btn btn-primary" id="generateStory">✨ Siapkan brief cerita</button>
+          <p class="muted tiny">Versi fondasi menyimpan brief. Generator naskah AI akan dihubungkan setelah API AI dikonfigurasi di backend.</p>
+          <div id="storyOutput" class="output-box hidden"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-voice">
+        <div class="section-heading"><div><span class="eyebrow">AUDIO WORKSPACE</span><h2>AI Voice Studio 🎙️</h2><p class="muted">Kelola gaya narator dan naskah suara.</p></div></div>
+        <div class="two-col">
+          <div class="form-card"><h3>Profil narator</h3><label>Nama profil<input id="voiceName" value="Paman Coco - Ceria"></label><label>Karakter suara<select id="voiceStyle"><option>Ceria dan ekspresif</option><option>Hangat dan ramah</option><option>Lucu dan energik</option><option>Misterius ringan</option><option>Tenang dan bercerita</option></select></label><label>Kecepatan<select id="voiceSpeed"><option>Normal</option><option>Agak lambat</option><option>Agak cepat</option></select></label><button class="btn btn-primary" id="saveVoice">Simpan profil</button></div>
+          <div class="form-card"><h3>Naskah untuk suara</h3><textarea id="voiceScript" rows="8" placeholder="Masukkan narasi atau dialog di sini..."></textarea><button class="btn btn-soft" id="voicePreview">▶ Simulasi preview browser</button><p class="muted tiny">Preview ini memakai suara bawaan browser. Suara AI berkualitas tinggi memerlukan integrasi penyedia TTS.</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-editor">
+        <div class="section-heading"><div><span class="eyebrow">POST PRODUCTION</span><h2>Auto Editor ✂️</h2><p class="muted">Siapkan bahan dan konfigurasi output untuk antrean rendering.</p></div></div>
+        <div class="form-card">
+          <label>Pilih proyek<select id="editorProject"></select></label>
+          <label>File gameplay<input id="gameplayFile" type="file" accept="video/*"></label>
+          <div class="form-row"><label>Format output<select id="exportFormat"><option value="both">YouTube + Shorts</option><option value="16:9">YouTube 16:9</option><option value="9:16">Shorts 9:16</option></select></label><label>Preset kualitas<select id="quality"><option>1080p</option><option>720p</option></select></label></div>
+          <div class="notice">Upload dan rendering video besar akan diaktifkan melalui storage dan worker backend. Jangan mengunggah file besar melalui Google Apps Script karena batas eksekusi dan ukuran.</div>
+          <button class="btn btn-primary" id="queueEdit">Masukkan ke antrean (demo)</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-assets">
+        <div class="section-heading"><div><span class="eyebrow">BRAND LIBRARY</span><h2>Asset Library 🧸</h2><p class="muted">Daftar aset yang dapat dipakai ulang di setiap video.</p></div></div>
+        <div class="asset-grid"><article class="asset-card">🎵<b>Background music</b><small>Musik berlisensi</small></article><article class="asset-card">🔔<b>Sound effects</b><small>Efek suara lucu</small></article><article class="asset-card">🎬<b>Intro & outro</b><small>Identitas channel</small></article><article class="asset-card">💬<b>Subtitle style</b><small>Template teks</small></article></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-heading"><div><span class="eyebrow">CONFIGURATION</span><h2>Settings ⚙️</h2><p class="muted">Hubungkan aplikasi ke Google Apps Script.</p></div></div>
+        <div class="form-card"><h3>Backend connection</h3><label>Apps Script Web App URL<input id="backendUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label><label>Access key<input id="accessKey" type="password" placeholder="Masukkan kunci akses backend"></label><button class="btn btn-primary" id="saveSettings">Simpan konfigurasi</button><button class="btn btn-soft" id="testConnection">Tes koneksi</button><p id="connectionStatus" class="muted tiny">Mode demo lokal aktif jika URL backend belum diisi.</p></div>
+        <div class="notice warning">Keamanan: jangan menaruh API key penyedia AI di file frontend atau GitHub. Untuk produksi publik, gunakan backend terautentikasi dan simpan rahasia di Script Properties atau Secret Manager.</div>
+      </section>
+      <footer>Made for <b>Paman Coco</b> · AI-assisted video production</footer>
+    </main>
+  </div>
+
+  <dialog id="projectDialog" class="dialog">
+    <form method="dialog" id="projectForm" class="dialog-card">
+      <button class="close-btn" value="cancel" aria-label="Tutup">×</button><span class="eyebrow">NEW PROJECT</span><h2>Buat proyek baru 🎬</h2>
+      <label>Nama proyek<input id="projectTitle" required placeholder="Contoh: Petualangan Coco di Kota"></label>
+      <label>Mode gameplay<select id="footageMode"><option value="available">Saya punya rekaman gameplay</option><option value="planned">Belum ada, perlu storyboard</option></select></label>
+      <label>Format video<select id="projectFormat"><option value="both">YouTube + Shorts</option><option value="16:9">YouTube 16:9</option><option value="9:16">YouTube Shorts 9:16</option></select></label>
+      <label>Catatan<textarea id="projectNotes" rows="2" placeholder="Catatan singkat..."></textarea></label>
+      <div class="dialog-actions"><button class="btn btn-soft" value="cancel">Batal</button><button class="btn btn-primary" id="createProject" value="default">Buat proyek</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
+</body>
+</html>
