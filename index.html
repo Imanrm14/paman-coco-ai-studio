@@ -8,7 +8,20 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-logo">🍭</div>
+      <span class="eyebrow">CREATOR WORKSPACE</span>
+      <h1>PAMAN COCO AI STUDIO</h1>
+      <p>Masuk menggunakan akun Google yang sudah didaftarkan oleh pemilik workspace.</p>
+      <button class="auth-google" id="googleSignIn" type="button"><span aria-hidden="true">G</span> Masuk dengan Google</button>
+      <div class="auth-message" id="authMessage" role="status">Silakan masuk untuk memulai.</div>
+      <div class="auth-user" id="authUser"></div>
+      <button class="auth-google" id="googleSignOut" type="button" style="display:none">Keluar dari akun Google</button>
+      <p class="auth-note">Akses workspace baru dibuka setelah backend memverifikasi email, status akun, dan role kamu.</p>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" style="display:none">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#">
         <span class="brand-mark">🍭</span>
@@ -115,6 +128,9 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>
