@@ -12,6 +12,7 @@
   let busy = false;
   let loading = false;
   let currentProject = "";
+  let editingId = ""; // kosong = draf baru
 
   const canEdit = () =>
     ["owner", "admin", "editor"].includes(window.PC_USER?.role);
@@ -31,6 +32,7 @@
   }
 
   function show(script) {
+    editingId = script?.script_id || "";
     titleInput.value = script?.title || "";
     bodyInput.value = script?.body || "";
     dirty = false;
@@ -42,7 +44,7 @@
     ).join("") || '<option value="">Belum ada naskah tersimpan</option>';
   }
 
-  async function loadScripts() {
+  async function loadScripts(selectId) {
     scripts = [];
     fillVersions();
     show(null);
@@ -61,7 +63,9 @@
       const result = await PCAPI.request("listScripts", { project_id: currentProject });
       scripts = result.scripts || [];
       fillVersions();
-      show(scripts[0]);
+      const selected = scripts.find(s => s.script_id === selectId) || scripts[0];
+      if (selected) picker.value = selected.script_id;
+      show(selected);
       status(scripts.length
         ? `${scripts.length} versi tersimpan.`
         : "Proyek ini belum punya naskah.");
@@ -161,6 +165,7 @@
       const result = await PCAPI.request("saveScript", {
         data: {
           project_id: currentProject,
+          script_id: editingId,
           title: titleInput.value,
           body: bodyInput.value
         }
@@ -168,8 +173,8 @@
 
       dirty = false;
       busy = false;
-      await loadScripts();
-      toast(`Naskah versi ${result.version} tersimpan ke Google Sheets.`);
+      await loadScripts(result.script_id);
+      toast(`Naskah versi ${result.version} ${result.updated ? "diperbarui" : "tersimpan"} di Google Sheets.`);
     } catch (error) {
       status("Gagal menyimpan: " + error.message);
     } finally {
