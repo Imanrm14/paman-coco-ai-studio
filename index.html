@@ -132,11 +132,23 @@
       <div class="dialog-actions"><button class="btn btn-soft" value="cancel">Batal</button><button class="btn btn-primary" id="createProject" value="default">Buat proyek</button></div>
     </form>
   </dialog>
+  <dialog id="editDialog" class="dialog">
+    <form id="editForm" class="dialog-card">
+      <button class="close-btn" type="button" id="editClose" aria-label="Tutup">×</button><span class="eyebrow">EDIT PROJECT</span><h2>Kelola proyek ✏️</h2>
+      <label>Nama proyek<input id="editTitle" required maxlength="120"></label>
+      <label>Status<select id="editStatus"><option value="Draft">Draft</option><option value="Script Ready">Script Ready</option><option value="Waiting Footage">Waiting Footage</option><option value="Processing">Processing</option><option value="Review">Review</option><option value="Approved">Approved</option><option value="Published">Published</option></select></label>
+      <label>Mode gameplay<select id="editFootage"><option value="available">Saya punya rekaman gameplay</option><option value="planned">Belum ada, perlu storyboard</option></select></label>
+      <label>Format video<select id="editFormat"><option value="both">YouTube + Shorts</option><option value="16:9">YouTube 16:9</option><option value="9:16">YouTube Shorts 9:16</option></select></label>
+      <label>Catatan<textarea id="editNotes" rows="3" maxlength="5000"></textarea></label>
+      <div class="dialog-actions"><button class="btn btn-soft" type="button" id="deleteProject">🗑️ Hapus</button><button class="btn btn-primary" id="updateProject">Simpan perubahan</button></div>
+    </form>
+  </dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script src="js/story.js"></script>
+  <script src="js/projects.js"></script>
   <script type="module" src="js/auth.js"></script>
 </body>
 </html>
