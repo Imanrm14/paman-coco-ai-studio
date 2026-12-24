@@ -23,24 +23,36 @@
     rama: "RAMA", nica: "NICA", bapak: "BAPAK", ibu: "IBU"
   };
 
-  // Mengambil baris berbentuk "Nama: ucapan" dari naskah.
+  // Membaca "Nama: ucapan", atau nama di satu baris dan ucapan di baris berikutnya.
   function parseLines(body) {
-    return body.split("\n").map(line => {
-      const match = line.replace(/\*/g, "").match(
-        /^[\s\-•]*(paman coco|narasi|narator|rama|nica|bapak|ibu)\s*(?:\([^)]*\))?\s*:\s*(.+)$/i
-      );
-      if (!match) return null;
-      const text = match[2].replace(/\([^)]*\)|\[[^\]]*\]/g, "")
+    const pattern = /^[\s\-•\d.)]*(?:dialog\s*[-–:]?\s*)?(paman coco|narasi|narator|rama|nica|bapak|ibu)\s*(?:\([^)]*\))?\s*(?::\s*(.*))?$/i;
+    const rows = body.replace(/[*_#]/g, "").split("\n").map(row => row.trim()).filter(Boolean);
+    const found = [];
+
+    rows.forEach((row, i) => {
+      const match = row.match(pattern);
+      if (!match) return;
+      let speech = match[2] || "";
+      const next = rows[i + 1] || "";
+
+      // Ucapan di baris berikutnya hanya diambil jika diapit tanda kutip.
+      if (!speech && /^["“]/.test(next)) speech = next;
+
+      const text = speech.replace(/\([^)]*\)|\[[^\]]*\]/g, "")
         .trim().replace(/^["“]|["”]$/g, "");
-      return text ? { key: keys[match[1].toLowerCase()], name: match[1], text } : null;
-    }).filter(Boolean);
+      if (text) found.push({ key: keys[match[1].toLowerCase()], name: match[1], text });
+    });
+
+    return found;
   }
+
+  window.PCVoice = { parseLines, pcmFrom };
 
   function setBusy(value) {
     busy = value;
     project.disabled = value;
     $("generateVoice").disabled = value || !canEdit() || !project.value;
-    $("generateAll").disabled = value || !canEdit() || !lines.length;
+    $("generateAll").disabled = value;
     scriptPick.disabled = value;
     list.querySelectorAll("button").forEach(button => { button.disabled = value; });
   }
@@ -61,7 +73,7 @@
     linePick.innerHTML = option("", lines.length
       ? "Pilih baris..." : "Tidak ada baris dialog, ketik manual") +
       lines.map((l, i) => option(i, `${l.name}: ${l.text.slice(0, 60)}`)).join("");
-    $("generateAll").disabled = busy || !canEdit() || !lines.length;
+    $("generateAll").disabled = busy;
   }
 
   // Gabungkan baris berurutan dari karakter yang sama agar hemat kuota.
@@ -214,8 +226,12 @@
     const groups = groupLines();
     const speed = $("voiceSpeed").value;
     const projectId = project.value;
+    const explain = message => { status(message); toast(message); };
 
-    if (!confirm(`Buat ${groups.length} potongan suara? Ini memakai ${groups.length} permintaan kuota TTS.`)) return;
+    if (!canEdit()) return explain("Role Anda tidak bisa membuat suara.");
+    if (!groups.length) {
+      return explain("Tidak ada dialog yang terbaca. Pilih naskah dengan format Nama: ucapan.");
+    }
 
     stopped = false;
     $("stopAll").hidden = false;
