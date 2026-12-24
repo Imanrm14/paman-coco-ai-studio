@@ -266,37 +266,6 @@ dan penutup positif. Pastikan adegan dapat direkam di Avatar World.`;
   toast("Brief cerita berhasil disiapkan.");
 };
 
-// PROFIL SUARA
-$("saveVoice").onclick = () => {
-  toast("Penyimpanan profil suara ke Google Sheets akan diaktifkan pada integrasi berikutnya.");
-};
-
-// PREVIEW SUARA BROWSER
-$("voicePreview").onclick = () => {
-  const text = $("voiceScript").value.trim();
-
-  if (!text) {
-    toast("Masukkan naskah terlebih dahulu.");
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    toast("Browser tidak mendukung preview suara.");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "id-ID";
-
-  utterance.rate =
-    $("voiceSpeed").value === "Agak lambat" ? 0.88 :
-    $("voiceSpeed").value === "Agak cepat" ? 1.12 : 1;
-
-  speechSynthesis.speak(utterance);
-};
-
 // ANTREAN EDITING
 $("queueEdit").onclick = () => {
   if (!$("editorProject").value) {
