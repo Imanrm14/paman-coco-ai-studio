@@ -114,13 +114,19 @@
       </section>
 
       <section class="view" id="view-editor">
-        <div class="section-heading"><div><span class="eyebrow">POST PRODUCTION</span><h2>Auto Editor ✂️</h2><p class="muted">Siapkan bahan dan konfigurasi output untuk antrean rendering.</p></div></div>
+        <div class="section-heading"><div><span class="eyebrow">VIDEO</span><h2>Auto Editor ✂️</h2><p class="muted">Satu rekaman per adegan, dirangkai otomatis di browser ini.</p></div></div>
+        <p id="editStatusText" class="notice" role="status">Pilih proyek dan naskah.</p>
         <div class="form-card">
-          <label>Pilih proyek<select id="editorProject"></select></label>
-          <label>File gameplay<input id="gameplayFile" type="file" accept="video/*"></label>
-          <div class="form-row"><label>Format output<select id="exportFormat"><option value="both">YouTube + Shorts</option><option value="16:9">YouTube 16:9</option><option value="9:16">Shorts 9:16</option></select></label><label>Preset kualitas<select id="quality"><option>1080p</option><option>720p</option></select></label></div>
-          <div class="notice">Upload dan rendering video besar akan diaktifkan melalui storage dan worker backend. Jangan mengunggah file besar melalui Google Apps Script karena batas eksekusi dan ukuran.</div>
-          <button class="btn btn-primary" id="queueEdit">Masukkan ke antrean (demo)</button>
+          <label>Proyek<select id="editorProject"></select></label>
+          <label>Naskah<select id="editorScript"></select></label>
+          <label>Format<select id="editorRatio"><option value="16:9">YouTube 16:9 (5–8 menit)</option><option value="9:16">Shorts 9:16 (maks. 30 detik)</option></select></label>
+          <label>Intro (opsional)<input type="file" id="editorIntro" accept="video/*"></label>
+          <div id="editorScenes"></div>
+          <label>Outro (opsional)<input type="file" id="editorOutro" accept="video/*"></label>
+          <button class="btn btn-primary" id="queueEdit" type="button">🎬 Buat video</button>
+          <video id="editorPreview" controls hidden style="width:100%;max-height:70vh"></video>
+          <a id="editorDownload" class="btn btn-soft" hidden>⬇️ Unduh video</a>
+          <canvas id="editorCanvas" hidden style="width:100%;max-height:50vh;object-fit:contain"></canvas>
         </div>
       </section>
 
@@ -165,7 +171,8 @@
   <script src="js/app.js"></script>
   <script src="js/story.js"></script>
   <script src="js/projects.js"></script>
-  <script src="js/voice.js"></script>
+  <script src="js/voice.js?v=3"></script>
+  <script src="js/editor.js"></script>
   <script type="module" src="js/auth.js"></script>
 </body>
 </html>
