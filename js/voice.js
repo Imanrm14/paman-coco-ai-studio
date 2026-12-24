@@ -11,6 +11,8 @@
   let scripts = [];
   let lines = [];
   let busy = false;
+  let stopped = false;
+  const cache = new Map(); // audio yang sudah jadi selama halaman terbuka
 
   const canEdit = () => ["owner", "admin", "editor"].includes(window.PC_USER?.role);
   const status = text => { $("voiceStatus").textContent = text; };
@@ -38,6 +40,8 @@
     busy = value;
     project.disabled = value;
     $("generateVoice").disabled = value || !canEdit() || !project.value;
+    $("generateAll").disabled = value || !canEdit() || !lines.length;
+    scriptPick.disabled = value;
     list.querySelectorAll("button").forEach(button => { button.disabled = value; });
   }
 
@@ -57,6 +61,81 @@
     linePick.innerHTML = option("", lines.length
       ? "Pilih baris..." : "Tidak ada baris dialog, ketik manual") +
       lines.map((l, i) => option(i, `${l.name}: ${l.text.slice(0, 60)}`)).join("");
+    $("generateAll").disabled = busy || !canEdit() || !lines.length;
+  }
+
+  // Gabungkan baris berurutan dari karakter yang sama agar hemat kuota.
+  function groupLines() {
+    return lines.reduce((groups, line) => {
+      const last = groups[groups.length - 1];
+      const joined = last && `${last.text} <short pause> ${line.text}`;
+      if (last && last.key === line.key && joined.length <= 1500) last.text = joined;
+      else groups.push({ key: line.key, text: line.text.slice(0, 1500) });
+      return groups;
+    }, []);
+  }
+
+  // Mengambil data suara (PCM) dari file WAV.
+  function pcmFrom(base64) {
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    const view = new DataView(bytes.buffer);
+    let at = 12;
+    while (at + 8 <= bytes.length) {
+      const id = String.fromCharCode(...bytes.subarray(at, at + 4));
+      const size = view.getUint32(at + 4, true);
+      if (id === "data") return bytes.subarray(at + 8, at + 8 + size);
+      at += 8 + size + (size % 2);
+    }
+    throw new Error("Format audio tidak dikenal.");
+  }
+
+  // Menyatukan potongan menjadi satu WAV 24 kHz mono 16-bit, jeda 0,4 detik.
+  function mergeWav(parts) {
+    const gap = new Uint8Array(19200);
+    const chunks = parts.flatMap((part, i) => i ? [gap, part] : [part]);
+    const length = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+    const out = new Uint8Array(44 + length);
+    const view = new DataView(out.buffer);
+    const text = (at, value) => [...value].forEach((c, i) => { out[at + i] = c.charCodeAt(0); });
+
+    text(0, "RIFF"); view.setUint32(4, 36 + length, true); text(8, "WAVEfmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, 24000, true); view.setUint32(28, 48000, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    text(36, "data"); view.setUint32(40, length, true);
+
+    let at = 44;
+    chunks.forEach(chunk => { out.set(chunk, at); at += chunk.length; });
+    return new Blob([out], { type: "audio/wav" });
+  }
+
+  const wait = async seconds => {
+    for (let i = 0; i < seconds && !stopped; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  };
+
+  // Buat satu potongan; jika kena batas per menit, tunggu lalu coba lagi.
+  async function makePart(projectId, part, speed, label) {
+    const id = JSON.stringify([projectId, part.key, speed, part.text]);
+    if (cache.has(id)) return cache.get(id);
+
+    for (let attempt = 1; ; attempt++) {
+      status(`Membuat ${label}... Biarkan halaman tetap terbuka.`);
+      try {
+        const result = await PCAPI.request("generateVoice", {
+          data: { project_id: projectId, character: part.key, speed, text: part.text }
+        });
+        const pcm = pcmFrom(result.audio);
+        cache.set(id, pcm);
+        return pcm;
+      } catch (error) {
+        if (!/kuota/i.test(error.message) || attempt >= 3 || stopped) throw error;
+        status(`Batas kecepatan tercapai, menunggu 60 detik sebelum ${label}...`);
+        await wait(60);
+        if (stopped) throw error;
+      }
+    }
   }
 
   async function run(message, task) {
@@ -124,6 +203,49 @@
     if (!line) return;
     $("voiceCharacter").value = line.key;
     textBox.value = line.text;
+  };
+
+  $("stopAll").onclick = () => {
+    stopped = true;
+    status("Berhenti setelah potongan ini selesai...");
+  };
+
+  $("generateAll").onclick = () => {
+    const groups = groupLines();
+    const speed = $("voiceSpeed").value;
+    const projectId = project.value;
+
+    if (!confirm(`Buat ${groups.length} potongan suara? Ini memakai ${groups.length} permintaan kuota TTS.`)) return;
+
+    stopped = false;
+    $("stopAll").hidden = false;
+
+    run("Menyiapkan...", async () => {
+      const parts = [];
+      try {
+        for (const [i, group] of groups.entries()) {
+          if (stopped) break;
+          parts.push(await makePart(projectId, group, speed, `potongan ${i + 1} dari ${groups.length}`));
+        }
+      } catch (error) {
+        throw new Error(`${error.message} Selesai ${parts.length} dari ${groups.length}. Klik lagi untuk melanjutkan (jangan muat ulang halaman).`);
+      } finally {
+        $("stopAll").hidden = true;
+        await refreshList().catch(() => {});
+      }
+
+      if (parts.length < groups.length) {
+        status(`Dihentikan: ${parts.length} dari ${groups.length} selesai. Klik lagi untuk melanjutkan.`);
+        return;
+      }
+
+      if (player.src) URL.revokeObjectURL(player.src);
+      player.src = URL.createObjectURL(mergeWav(parts));
+      player.hidden = download.hidden = false;
+      download.href = player.src;
+      download.download = "suara-lengkap.wav";
+      status("Selesai! Putar lalu unduh file gabungan.");
+    });
   };
 
   $("generateVoice").onclick = () => {
